@@ -1,5 +1,8 @@
 # Autopilot
 
+## Update 2026-11-28 (user session, autopilot still stopped)
+- Council 2026-11-28 (docs/council/2026-11-28-multi-dates-cancel-noshow.md): several reserved dates per single (3 h gap, cap 3), cancel, private attendance. Migration 0019 applied, SQL test 0007 passes. Replaces the one-live-date rule of 0018. UI for cancel/warnings/attendance, Hinge-style profile, wheel ticks and lock-in animation follow.
+
 ## Morning summary (2026-11-27)
 Done and pushed to main (all gates green: tsc, jest 14/14, web export):
 - Reschedule by singles (migration 0015, SQL test 0003, UI in Dejter tab, system lines in chats).
