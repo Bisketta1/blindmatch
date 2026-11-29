@@ -13,6 +13,9 @@ import { useNow } from '@/shared/lib/useNow';
 import { addressLabel } from '@/features/dates/maps';
 import { RescheduleSection } from '@/features/reschedule/RescheduleSection';
 import { EmptyState } from '@/shared/ui/List';
+import { CancelSection } from '@/features/cancel/CancelSection';
+import { AttendanceCard } from '@/features/cancel/AttendanceCard';
+import { conflictKey } from '@/features/cancel/api';
 import { SafetySection } from '@/features/safety/SafetySection';
 import { colors } from '@/shared/theme';
 
@@ -28,12 +31,12 @@ export default function Dates() {
   const now = useNow();
   const [rows, setRows] = useState<Invite[]>([]);
   const [refreshing, setRefreshing] = useState(false);
-  const load = useCallback(async () => { const { data } = await supabase.rpc('get_my_dates_v2'); setRows((data as Invite[]) ?? []); }, []);
+  const load = useCallback(async () => { const { data } = await supabase.rpc('get_my_dates_v3'); setRows((data as Invite[]) ?? []); }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   async function respond(id: string, accept: boolean) {
     const { data, error } = await supabase.rpc('respond_invite', { p_invite: id, p_accept: accept });
-    if (error) notify(t('common.error'), error.message);
+    if (error) { const k = conflictKey(error.message); notify(t('common.error'), k ? t(`dates.${k}`) : error.message); }
     else if (data === 'confirmed') notify(t('dates.confirmedTitle'), t('dates.confirmed'));
     load();
   }
@@ -51,16 +54,18 @@ export default function Dates() {
       {rows.map((r) => {
         const past = isPast(r.starts_at, now);
         const feedbackTime = isPast(new Date(new Date(r.starts_at).getTime() + 2 * 3600000), now);
+        const cancelled = r.proposal_status === 'cancelled';
         const confirmed = r.proposal_status === 'confirmed';
-        const tone = confirmed ? 'good' : r.status === 'declined' ? 'bad' : 'wait';
-        const label = confirmed ? t('dateCard.confirmed') : r.status === 'accepted' ? t('dates.accepted') : r.status === 'declined' ? t('dates.declined') : t('dates.invite');
+        const tone = cancelled ? 'bad' : confirmed ? 'good' : r.status === 'declined' ? 'bad' : 'wait';
+        const label = cancelled ? t('cancel.cancelled') : confirmed ? t('dateCard.confirmed') : r.status === 'accepted' ? t('dates.accepted') : r.status === 'declined' ? t('dates.declined') : t('dates.invite');
         return (
           <View key={r.invite_id} style={{ marginBottom: 12 }}>
             <Display style={{ fontSize: 26, lineHeight: 32 }}>{t('dates.with', { name: r.other_first_name })}</Display>
             <Muted style={{ marginTop: 2, marginBottom: 14 }}>{t('dates.credit', { names: r.credit })}</Muted>
             <DateCard place={r.place} address={r.address} description={r.description} startsAt={r.starts_at} status={{ label, tone }}
-              countdown={confirmed || r.status === 'accepted' ? formatCountdown(r.starts_at, now) : undefined}>
-              {r.status === 'sent' && !past && (
+              countdown={!cancelled && (confirmed || r.status === 'accepted') ? formatCountdown(r.starts_at, now) : undefined}>
+              {cancelled && <Muted>{t('cancel.cancelledNote')}</Muted>}
+              {r.status === 'sent' && !past && !cancelled && (
                 <View style={{ flexDirection: 'row', gap: 10 }}>
                   <Btn label={t('dates.accept')} onPress={() => respond(r.invite_id, true)} style={{ flex: 1 }} />
                   <Btn kind="soft" label={t('dates.decline')} onPress={() => respond(r.invite_id, false)} style={{ flex: 1 }} />
@@ -68,11 +73,12 @@ export default function Dates() {
               )}
               {confirmed && r.chat_open && <Btn icon="chat" label={t('dates.openChat')} onPress={() => router.push(`/date-chat/${r.proposal_id}`)} />}
               {confirmed && !past && !r.chat_open && <Muted>{t('dates.chatLater')}</Muted>}
+              {confirmed && !past && <CancelSection proposalId={r.proposal_id} onDone={load} />}
               {confirmed && !past && <RescheduleSection proposalId={r.proposal_id} startsAt={r.starts_at} onChanged={load} />}
               {confirmed && !isPast(new Date(new Date(r.starts_at).getTime() + 8 * 3600000), now) && <SafetySection proposalId={r.proposal_id} />}
               {confirmed && <Btn kind="ghost" icon="share" label={t('dateCard.share')} onPress={() => share(r)} />}
             </DateCard>
-            {r.clues.length > 0 && !past && (
+            {r.clues.length > 0 && !past && !cancelled && (
               <View style={{ backgroundColor: colors.primarySoft, borderRadius: 20, padding: 18, marginBottom: 12, gap: 14 }}>
                 <Text style={{ fontSize: 13, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', color: colors.primary }}>{t('dates.clues')}</Text>
                 {r.clues.map((c, i) => (
@@ -83,6 +89,7 @@ export default function Dates() {
                 ))}
               </View>
             )}
+            {confirmed && feedbackTime && <AttendanceCard proposalId={r.proposal_id} />}
             {confirmed && feedbackTime && <FeedbackCard proposalId={r.proposal_id} otherName={r.other_first_name} matchmakers={r.credit} />}
           </View>
         );

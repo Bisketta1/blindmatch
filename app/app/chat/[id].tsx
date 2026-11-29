@@ -7,6 +7,7 @@ import { useSession } from '@/features/auth/session';
 import { useBadges } from '@/features/matches/badges';
 import { ageFromBirthDate } from '@/shared/lib/age';
 import { notify } from '@/shared/lib/notify';
+import { checkDateSlot, conflictKey } from '@/features/cancel/api';
 import { hapticError } from '@/shared/lib/haptics';
 import { DateCard } from '@/features/dates/DateCard';
 import { ChatBubble } from '@/features/chat/ChatBubble';
@@ -115,6 +116,7 @@ export default function ChatScreen() {
     if (error) notify(t('common.error'), error.message);
   }
 
+  const nearWarned = useRef<string | null>(null);
   async function propose() {
     setFormError(''); setPlaceErr(false); setDateErr(false); setAddrErr(false);
     const fail = (msg: string, p: boolean, d: boolean, a = false) => { setFormError(msg); setPlaceErr(p); setDateErr(d); setAddrErr(a); setFormShake((n) => n + 1); hapticError(); };
@@ -125,6 +127,10 @@ export default function ChatScreen() {
     const [h, mi] = time.split(':').map(Number);
     const when = new Date(y, mo - 1, d, h, mi);
     if (Number.isNaN(when.getTime()) || when.getTime() <= Date.now()) return fail(t('chats.errPast'), false, true);
+    const slot = await checkDateSlot(id, when);
+    if (slot === 'gap') return fail(t('chats.slotGap'), false, true);
+    if (slot === 'cap') return fail(t('chats.slotCap'), false, true);
+    if (slot === 'near' && nearWarned.current !== when.toISOString()) { nearWarned.current = when.toISOString(); return fail(t('chats.slotNear'), false, true); }
     setSending(true);
     const { error } = await supabase.rpc('propose_date_v2', { p_match: id, p_starts: when.toISOString(), p_place: place.trim(), p_address: addr, p_description: description.trim() || null, p_double: dbl });
     setSending(false);
@@ -150,7 +156,7 @@ export default function ChatScreen() {
 
   async function approve(pid: string) {
     const { error } = await supabase.rpc('approve_date', { p_proposal: pid });
-    if (error) notify(t('common.error'), error.message);
+    if (error) { const k = conflictKey(error.message); notify(t('common.error'), k === 'errGap' ? t('chats.slotGap') : k === 'errCap' ? t('chats.slotCap') : error.message); }
     loadProposals(); refresh(true);
   }
 

@@ -135,7 +135,11 @@
     "saveDetails": "Spara",
     "errResting": "Det här förslaget vilar tills vidare. Försök igen när en annan dejt är avklarad.",
     "resting": "Vilar tills vidare",
-    "groupTitle": "{{name}}, {{count}} förslag"
+    "groupTitle": "{{name}}, {{count}} förslag",
+    "slotNear": "Singeln har en annan dejt inom ett dygn. Tryck på Föreslå dejt igen för att boka ändå.",
+    "slotGap": "Det krockar med en annan tid. Det måste vara minst 3 timmar mellan två dejter.",
+    "slotCap": "Singeln har redan flera dejter inplanerade. Försök igen senare.",
+    "bookAnyway": "Boka ändå"
   },
   "dates": {
     "title": "Dina blinddejter",
@@ -153,7 +157,9 @@
     "confirmedTitle": "Bekräftad",
     "openChat": "Öppna dejtchatten",
     "chatLater": "Dejtchatten öppnas på dejtens dag så att ni kan hitta varandra.",
-    "chatOpenNow": "Dejtchatten är öppen"
+    "chatOpenNow": "Dejtchatten är öppen",
+    "errGap": "Du har redan en dejt nära den här tiden. Det måste vara minst 3 timmar mellan två dejter.",
+    "errCap": "Du har redan flera dejter inplanerade. Vänta tills en är avklarad."
   },
   "friends": {
     "title": "Vänner",
@@ -355,5 +361,30 @@
     "sharedList": "Delat med dig",
     "friendDate": "{{name}} har en dejt",
     "decline": "Avvisa"
+  },
+  "cancel": {
+    "button": "Avboka dejten",
+    "title": "Vill du avboka dejten?",
+    "hint": "Din dejt och matchmakarna får veta att den är inställd, men inte varför.",
+    "reason": {
+      "sjuk": "Jag är sjuk",
+      "forhinder": "Jag fick förhinder",
+      "andrat_mig": "Jag har ändrat mig",
+      "otrygg": "Jag känner mig otrygg",
+      "annat": "Annat"
+    },
+    "unsafeNote": "Det här sparas privat och visas aldrig för din dejt. Vid fara, ring 112.",
+    "confirm": "Avboka",
+    "keep": "Behåll dejten",
+    "done": "Dejten är avbokad.",
+    "cancelled": "Inställd",
+    "cancelledNote": "Dejten är inställd. Matchmakarna hjälper er att hitta en ny tid om ni vill."
+  },
+  "attendance": {
+    "title": "Kom din dejt?",
+    "hint": "Bara du ser ditt svar. Det hjälper oss hålla dejterna pålitliga.",
+    "yes": "Ja, vi sågs",
+    "no": "Nej, ingen kom",
+    "thanks": "Tack, ditt svar är sparat."
   }
 }

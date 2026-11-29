@@ -48,6 +48,7 @@ export function RescheduleSection({ proposalId, startsAt, onChanged }: { proposa
     const res = await respondReschedule(state.pending.id, accept);
     if (res === 'accepted') { hapticSuccess(); notify(t('reschedule.done')); }
     else if (res === 'expired') notify(t('reschedule.expired'));
+    else if (res === 'conflict') notify(t('dates.errGap'));
     else if (res === 'declined') notify(t('reschedule.kept'));
     await load(); onChanged();
   }

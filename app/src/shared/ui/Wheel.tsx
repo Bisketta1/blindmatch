@@ -31,7 +31,12 @@ export function Wheel({ items, index, onIndex, flex = 1, fade = colors.card }: {
     const y = e.nativeEvent.contentOffset.y;
     offset.current = y;
     const i = Math.max(0, Math.min(items.length - 1, Math.round(y / ITEM_H)));
-    if (i !== lastTick.current) { lastTick.current = i; setLive(i); hapticTick(); playTick(); }
+    if (i !== lastTick.current) {
+      // Fast flicks skip values between scroll events: tick once for every value passed, not only the one we land on.
+      const passed = Math.min(6, Math.abs(i - lastTick.current));
+      lastTick.current = i; setLive(i);
+      for (let n = 0; n < passed; n++) setTimeout(() => { hapticTick(); playTick(); }, n * 14);
+    }
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       ref.current?.scrollTo({ y: i * ITEM_H, animated: true });

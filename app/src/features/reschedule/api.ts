@@ -24,9 +24,10 @@ export async function proposeReschedule(proposalId: string, newStartsAt: Date): 
   return error ? { error: classifyRescheduleError(error.message) } : {};
 }
 
-export async function respondReschedule(id: string, accept: boolean): Promise<'accepted' | 'declined' | 'expired' | 'error'> {
+export async function respondReschedule(id: string, accept: boolean): Promise<'accepted' | 'declined' | 'expired' | 'conflict' | 'error'> {
   const { data, error } = await supabase.rpc('respond_reschedule', { p_id: id, p_accept: accept });
-  return error ? 'error' : (data as 'accepted' | 'declined' | 'expired');
+  if (error) return error.message.includes('date gap') || error.message.includes('date cap') ? 'conflict' : 'error';
+  return data as 'accepted' | 'declined' | 'expired';
 }
 
 export async function cancelReschedule(id: string): Promise<void> {
