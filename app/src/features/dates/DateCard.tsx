@@ -1,5 +1,7 @@
-import React from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, Linking, Pressable, Text, View } from 'react-native';
+import { hapticSuccess } from '@/shared/lib/haptics';
+import { reduceMotion } from '@/shared/lib/motion';
 import { useTranslation } from 'react-i18next';
 import { Display } from '@/shared/ui/Display';
 import { Icon } from '@/shared/ui/Icon';
@@ -24,14 +26,38 @@ export function DateCard(props: {
   const time = d.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
   const tone = props.status ? TONES[props.status.tone] : null;
 
+  // "Lock in": when the date turns confirmed while you look at it, the date tile pops and a ring spreads out.
+  const pop = useRef(new Animated.Value(1)).current;
+  const ring = useRef(new Animated.Value(0)).current;
+  const wasGood = useRef(props.status?.tone === 'good');
+  useEffect(() => {
+    const good = props.status?.tone === 'good';
+    if (good && !wasGood.current) {
+      hapticSuccess();
+      if (!reduceMotion()) {
+        ring.setValue(0);
+        Animated.parallel([
+          Animated.sequence([
+            Animated.timing(pop, { toValue: 1.14, duration: 140, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+            Animated.spring(pop, { toValue: 1, friction: 5, tension: 160, useNativeDriver: true }),
+          ]),
+          Animated.timing(ring, { toValue: 1, duration: 650, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+        ]).start();
+      }
+    }
+    wasGood.current = good;
+  }, [props.status?.tone, pop, ring]);
+
   return (
     <View style={{ backgroundColor: colors.card, borderRadius: 26, borderWidth: 1, borderColor: colors.line, padding: 18, marginBottom: 16, ...shadow.card }}>
       <View style={{ flexDirection: 'row', gap: 16 }}>
-        <View style={{ width: 66, borderRadius: 20, backgroundColor: colors.primarySoft, alignItems: 'center', paddingVertical: 10 }}>
+        <Animated.View style={{ width: 66, borderRadius: 20, backgroundColor: colors.primarySoft, alignItems: 'center', paddingVertical: 10, transform: [{ scale: pop }] }}>
+          <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 20, borderWidth: 2, borderColor: colors.primary,
+            opacity: ring.interpolate({ inputRange: [0, 1], outputRange: [0.7, 0] }), transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [1, 1.6] }) }] }} />
           <Text style={{ fontSize: 12, fontWeight: '700', letterSpacing: 1.2, color: colors.primary, textTransform: 'uppercase' }}>{MONTHS_SV[d.getMonth()]}</Text>
           <Display style={{ fontSize: 32, lineHeight: 38 }}>{d.getDate()}</Display>
           <Text style={{ fontSize: 12, color: colors.muted }}>{weekdays[d.getDay()].slice(0, 3)}</Text>
-        </View>
+        </Animated.View>
         <View style={{ flex: 1, minWidth: 0 }}>
           {tone && props.status ? (
             <View style={{ alignSelf: 'flex-start', backgroundColor: tone.bg, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, marginBottom: 6 }}>
