@@ -9,7 +9,7 @@
 1. [done] Raw DB error text now mapped to Swedish copy via shared/lib/errors.ts (errorKey); sign-up auth errors still raw.
 2. Matchmaker share link reusing the friend code (Expo Go deep links are awkward; low value until a real build exists).
 3. Clue templates in Swedish (profile form), group dates (design spike only), positioning decision (anti-swipe vs loneliness) for the owner.
-4. Remove dead 0018 "Vilar tills vidare" UI and the 'live date' error branch (get_resting_matches always returns empty now).
+4. [done] Dead 0018 "Vilar tills vidare" UI removed (RPC kept, returns empty).
 5. Pre-launch list (Contrarian, docs/council/2026-12-01-roadmap-from-market-scan.md): dev switches off, premium codes and demo-login review, hide test accounts/view-as, GDPR consent + lawyer/DPO view, server-side 18+, delete/export completeness, Swedish privacy policy, moderation route, get_advisors, RLS recheck.
 Notes for the owner: Still on? lapses demo dates at T-6h unless a single confirms (use Byt profil inside the 24 h window); the test bot does not confirm.
 

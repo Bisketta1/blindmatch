@@ -18,13 +18,11 @@ export default function Chats() {
   const { t } = useTranslation();
   const router = useRouter();
   const [rows, setRows] = useState<MatchRow[]>([]);
-  const [resting, setResting] = useState<Set<string>>(new Set());
   const [unread, setUnread] = useState<Record<string, number>>({});
   const { badges } = useBadges();
   const load = useCallback(async () => {
     await lapseUnconfirmed();
-    const [{ data }, { data: u }, { data: rs }] = await Promise.all([supabase.rpc('get_my_matches'), supabase.rpc('get_unread'), supabase.rpc('get_resting_matches')]);
-    setResting(new Set(((rs as { match_id: string }[]) ?? []).map((x) => x.match_id)));
+    const [{ data }, { data: u }] = await Promise.all([supabase.rpc('get_my_matches'), supabase.rpc('get_unread')]);
     setRows((data as MatchRow[]) ?? []);
     const map: Record<string, number> = {};
     ((u as { match_id: string; unread: number }[]) ?? []).forEach((r) => { map[r.match_id] = r.unread; });
@@ -44,7 +42,7 @@ export default function Chats() {
             {group.map((r, i) => (
               <ListRow key={r.match_id} last={i === group.length - 1} onPress={() => router.push(`/chat/${r.match_id}`)}
                 title={r.other_matchmaker_name} badge={unread[r.match_id] ?? 0}
-                subtitle={t('chats.with', { other: r.other_matchmaker_name, otherSingle: r.other_single_name, mySingle: r.my_single_name }) + (resting.has(r.match_id) ? ` · ${t('chats.resting')}` : '')} />
+                subtitle={t('chats.with', { other: r.other_matchmaker_name, otherSingle: r.other_single_name, mySingle: r.my_single_name })} />
             ))}
           </ListGroup>
         </View>
