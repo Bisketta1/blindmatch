@@ -7,6 +7,7 @@ import { useSession } from '@/features/auth/session';
 import { useBadges } from '@/features/matches/badges';
 import { ageFromBirthDate } from '@/shared/lib/age';
 import { notify } from '@/shared/lib/notify';
+import { looksPrivate } from '@/features/dates/venue';
 import { checkDateSlot, conflictKey } from '@/features/cancel/api';
 import { hapticError } from '@/shared/lib/haptics';
 import { DateCard } from '@/features/dates/DateCard';
@@ -275,6 +276,7 @@ export default function ChatScreen() {
             <DateField label={t('chats.date')} mode="date" value={day} onChange={setDay} minimumDate={new Date()} doneLabel={t('common.done')} initial={tomorrow} error={dateErr} shake={formShake} />
             <DateField label={t('chats.time')} mode="time" value={time} onChange={setTime} doneLabel={t('common.done')} error={dateErr} shake={formShake} />
             <Chip label={t('chats.doubleDate')} active={dbl} onPress={() => setDbl(!dbl)} />
+            {looksPrivate(place, address) ? <Text style={{ color: colors.muted, marginVertical: 8 }}>{t('chats.publicHint')}</Text> : null}
             {formError ? <Text style={{ color: colors.danger, marginVertical: 8 }}>{formError}</Text> : null}
             <View style={{ gap: 8, marginTop: 8 }}>
               <Btn label={sending ? t('chats.sending') : t('chats.proposeDate')} onPress={propose} loading={sending} />

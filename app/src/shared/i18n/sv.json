@@ -139,7 +139,8 @@
     "slotNear": "Singeln har en annan dejt inom ett dygn. Tryck på Föreslå dejt igen för att boka ändå.",
     "slotGap": "Det krockar med en annan tid. Det måste vara minst 3 timmar mellan två dejter.",
     "slotCap": "Singeln har redan flera dejter inplanerade. Försök igen senare.",
-    "bookAnyway": "Boka ändå"
+    "bookAnyway": "Boka ändå",
+    "publicHint": "Tips: välj en offentlig plats första gången, till exempel ett kafé eller en restaurang."
   },
   "dates": {
     "title": "Dina blinddejter",
@@ -386,5 +387,12 @@
     "yes": "Ja, vi sågs",
     "no": "Nej, ingen kom",
     "thanks": "Tack, ditt svar är sparat."
+  },
+  "stillOn": {
+    "title": "Kommer du på dejten?",
+    "hint": "Bekräfta att du kommer. Om ingen av er bekräftar ställs dejten in sex timmar innan.",
+    "otherDone": "Din dejt har bekräftat. Bekräfta att du också kommer.",
+    "yes": "Ja, jag kommer",
+    "done": "Tack, du har bekräftat."
   }
 }

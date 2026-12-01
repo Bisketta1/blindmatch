@@ -44,3 +44,4 @@ Run everything from `app/` unless noted. Import with the alias `@/` (= `app/src/
 - `app/src/features/cancel/` api.ts (cancel_date, answer_attendance, check_date_slot, conflictKey), CancelSection.tsx (single cancels with a reason list), AttendanceCard.tsx (private 'Kom din dejt?').
 - `app/src/features/profile/HingeProfile.tsx`: Hinge-style profile (photo, prompt cards and photos in turns), used by app/friend/[id].tsx.
 - DB: migration 0019 (3 h gap + cap 3 + cancel + attendance), tests 0006/0007.
+- `features/dates/venue.ts` looksPrivate (public-venue hint). `features/cancel/StillOnCard.tsx` + api `confirmStillOn`, `lapseUnconfirmed` (migration 0020, test 0008).

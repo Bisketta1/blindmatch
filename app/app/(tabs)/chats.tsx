@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '@/shared/api/supabase';
 import { H1, Muted } from '@/shared/ui/ui';
 import { EmptyState, ListGroup, ListRow } from '@/shared/ui/List';
+import { lapseUnconfirmed } from '@/features/cancel/api';
 import { useBadges } from '@/features/matches/badges';
 import { colors } from '@/shared/theme';
 
@@ -21,6 +22,7 @@ export default function Chats() {
   const [unread, setUnread] = useState<Record<string, number>>({});
   const { badges } = useBadges();
   const load = useCallback(async () => {
+    await lapseUnconfirmed();
     const [{ data }, { data: u }, { data: rs }] = await Promise.all([supabase.rpc('get_my_matches'), supabase.rpc('get_unread'), supabase.rpc('get_resting_matches')]);
     setResting(new Set(((rs as { match_id: string }[]) ?? []).map((x) => x.match_id)));
     setRows((data as MatchRow[]) ?? []);

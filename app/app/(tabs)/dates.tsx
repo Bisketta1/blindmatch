@@ -15,7 +15,8 @@ import { RescheduleSection } from '@/features/reschedule/RescheduleSection';
 import { EmptyState } from '@/shared/ui/List';
 import { CancelSection } from '@/features/cancel/CancelSection';
 import { AttendanceCard } from '@/features/cancel/AttendanceCard';
-import { conflictKey } from '@/features/cancel/api';
+import { conflictKey, lapseUnconfirmed } from '@/features/cancel/api';
+import { StillOnCard } from '@/features/cancel/StillOnCard';
 import { SafetySection } from '@/features/safety/SafetySection';
 import { colors } from '@/shared/theme';
 
@@ -23,6 +24,7 @@ type Invite = {
   invite_id: string; status: string; starts_at: string; place: string; address: string | null; description: string | null; double_date: boolean;
   other_first_name: string; clues: { prompt: string; answer: string }[]; credit: string;
   proposal_id: string; proposal_status: string; chat_open: boolean;
+  needs_confirm: boolean; i_confirmed: boolean; other_confirmed: boolean;
 };
 
 export default function Dates() {
@@ -31,7 +33,7 @@ export default function Dates() {
   const now = useNow();
   const [rows, setRows] = useState<Invite[]>([]);
   const [refreshing, setRefreshing] = useState(false);
-  const load = useCallback(async () => { const { data } = await supabase.rpc('get_my_dates_v3'); setRows((data as Invite[]) ?? []); }, []);
+  const load = useCallback(async () => { await lapseUnconfirmed(); const { data } = await supabase.rpc('get_my_dates_v4'); setRows((data as Invite[]) ?? []); }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   async function respond(id: string, accept: boolean) {
@@ -73,6 +75,7 @@ export default function Dates() {
               )}
               {confirmed && r.chat_open && <Btn icon="chat" label={t('dates.openChat')} onPress={() => router.push(`/date-chat/${r.proposal_id}`)} />}
               {confirmed && !past && !r.chat_open && <Muted>{t('dates.chatLater')}</Muted>}
+              {confirmed && !past && r.needs_confirm && <StillOnCard proposalId={r.proposal_id} iConfirmed={r.i_confirmed} otherConfirmed={r.other_confirmed} onDone={load} />}
               {confirmed && !past && <CancelSection proposalId={r.proposal_id} onDone={load} />}
               {confirmed && !past && <RescheduleSection proposalId={r.proposal_id} startsAt={r.starts_at} onChanged={load} />}
               {confirmed && !isPast(new Date(new Date(r.starts_at).getTime() + 8 * 3600000), now) && <SafetySection proposalId={r.proposal_id} />}

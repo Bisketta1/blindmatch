@@ -26,3 +26,10 @@ export function conflictKey(message: string): 'errGap' | 'errCap' | null {
   if (message.includes('date cap')) return 'errCap';
   return null;
 }
+
+export async function confirmStillOn(proposalId: string): Promise<boolean> {
+  const { error } = await supabase.rpc('confirm_still_on', { p_proposal: proposalId });
+  return !error;
+}
+/** Lazily cancels dates nobody confirmed ("still on?") that are within 6 h of start. Safe to call on every load. */
+export async function lapseUnconfirmed(): Promise<void> { await supabase.rpc('lapse_unconfirmed_dates'); }
