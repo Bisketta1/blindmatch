@@ -220,7 +220,10 @@
     "wrongLogin": "Fel e-post eller lösenord",
     "name": "Skriv ditt förnamn",
     "pastDate": "Välj en tid i framtiden",
-    "answer": "Välj en fråga och skriv ett svar"
+    "answer": "Välj en fråga och skriv ett svar",
+    "notAllowed": "Det här går inte just nu. Försök igen om en stund.",
+    "signedOut": "Du är utloggad. Logga in igen.",
+    "network": "Ingen kontakt med servern. Kontrollera nätet och försök igen."
   },
   "premium": {
     "title": "Premium",

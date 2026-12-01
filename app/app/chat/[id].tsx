@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { errorKey } from '@/shared/lib/errors';
 import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -117,7 +118,7 @@ export default function ChatScreen() {
     const body = text.trim(); if (!body) return;
     setText('');
     const { error } = await supabase.from('messages').insert({ match_id: id, sender_id: uid, body });
-    if (error) notify(t('common.error'), error.message);
+    if (error) notify(t('common.error'), t(errorKey(error.message)));
   }
 
   const nearWarned = useRef<string | null>(null);
@@ -163,7 +164,7 @@ export default function ChatScreen() {
 
   async function approve(pid: string) {
     const { error } = await supabase.rpc('approve_date', { p_proposal: pid });
-    if (error) { const k = conflictKey(error.message); notify(t('common.error'), k === 'errGap' ? t('chats.slotGap') : k === 'errCap' ? t('chats.slotCap') : error.message); }
+    if (error) { const k = conflictKey(error.message); notify(t('common.error'), k === 'errGap' ? t('chats.slotGap') : k === 'errCap' ? t('chats.slotCap') : t(errorKey(error.message))); }
     loadProposals(); refresh(true);
   }
 
@@ -172,7 +173,7 @@ export default function ChatScreen() {
     setMenu(false);
     if (!other?.friend_code) return;
     const { error } = await supabase.rpc('request_friend', { p_code: other.friend_code });
-    notify(error ? t('common.error') : t('chats.menu.friendSent'), error?.message);
+    notify(error ? t('common.error') : t('chats.menu.friendSent'), error ? t(errorKey(error.message)) : undefined);
   }
   async function release() {
     if (!match) return;

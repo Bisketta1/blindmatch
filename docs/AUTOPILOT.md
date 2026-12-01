@@ -6,7 +6,7 @@
 - 2026-12-01: competitive-brief skill installed (~/.claude/skills), market scan in docs/market, council roadmap docs/council/2026-12-01-roadmap-from-market-scan.md. Built: public-venue hint, Still on? (0020, test 0008), matchmaker vouch (0021, test 0009). Before launch see the Contrarian list in the roadmap verdict.
 
 ## Remaining queue (next session starts here)
-1. Map raw DB error text to Swedish copy in one client place (shared/lib/errors.ts), replace `error.message` in notify() calls.
+1. [done] Raw DB error text now mapped to Swedish copy via shared/lib/errors.ts (errorKey); sign-up auth errors still raw.
 2. Matchmaker share link reusing the friend code (Expo Go deep links are awkward; low value until a real build exists).
 3. Clue templates in Swedish (profile form), group dates (design spike only), positioning decision (anti-swipe vs loneliness) for the owner.
 4. Remove dead 0018 "Vilar tills vidare" UI and the 'live date' error branch (get_resting_matches always returns empty now).

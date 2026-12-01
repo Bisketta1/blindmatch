@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from 'react';
+import { errorKey } from '@/shared/lib/errors';
 import { RefreshControl, ScrollView, Share, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -39,7 +40,7 @@ export default function Dates() {
 
   async function respond(id: string, accept: boolean) {
     const { data, error } = await supabase.rpc('respond_invite', { p_invite: id, p_accept: accept });
-    if (error) { const k = conflictKey(error.message); notify(t('common.error'), k ? t(`dates.${k}`) : error.message); }
+    if (error) { const k = conflictKey(error.message); notify(t('common.error'), k ? t(`dates.${k}`) : t(errorKey(error.message))); }
     else if (data === 'confirmed') notify(t('dates.confirmedTitle'), t('dates.confirmed'));
     load();
   }

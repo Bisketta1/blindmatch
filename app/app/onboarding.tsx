@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { errorKey } from '@/shared/lib/errors';
 import { ScrollView } from 'react-native';
 import { notify } from '@/shared/lib/notify';
 import { useTranslation } from 'react-i18next';
@@ -20,7 +21,7 @@ export default function Onboarding() {
       id: uid, first_name: v.firstName.trim(), birth_date: v.birth, city: v.city.trim() || null, gender: v.gender || null,
       looking_for: v.looking, bio: v.bio.trim() || null, photos: v.photos, matchable: v.matchable,
     });
-    if (error) { setBusy(false); return notify(t('common.error'), error.message); }
+    if (error) { setBusy(false); return notify(t('common.error'), t(errorKey(error.message))); }
     const rows = v.slots.map((s, i) => ({ profile_id: uid, prompt_id: s.promptId as number, answer: s.answer.trim(), position: i }));
     if (rows.length) await supabase.from('profile_answers').insert(rows);
     await refreshProfile();

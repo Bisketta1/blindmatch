@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { errorKey } from '@/shared/lib/errors';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { notify } from '@/shared/lib/notify';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -76,7 +77,7 @@ export default function SwipeScreen() {
     setBusy(true);
     const { data, error } = await supabase.rpc('swipe', { p_single: single.id, p_candidate: cand.candidate_id, p_vote: dir });
     setBusy(false);
-    if (error) return notify(t('common.error'), error.message);
+    if (error) return notify(t('common.error'), t(errorKey(error.message)));
     if (data.status === 'cap' && !premium) { setLeft(0); setDeck([]); setNote(t('swipe.cap', { name: single.first_name })); return; }
     if (data.status === 'claimed_by_other') { setNote(t('swipe.claimed')); return; }
     if (typeof data.remaining === 'number') setLeft(data.remaining);
