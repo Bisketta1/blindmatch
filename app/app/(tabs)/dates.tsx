@@ -13,6 +13,7 @@ import { useNow } from '@/shared/lib/useNow';
 import { addressLabel } from '@/features/dates/maps';
 import { RescheduleSection } from '@/features/reschedule/RescheduleSection';
 import { EmptyState } from '@/shared/ui/List';
+import { VouchBox } from '@/features/vouch/VouchBox';
 import { CancelSection } from '@/features/cancel/CancelSection';
 import { AttendanceCard } from '@/features/cancel/AttendanceCard';
 import { conflictKey, lapseUnconfirmed } from '@/features/cancel/api';
@@ -81,6 +82,7 @@ export default function Dates() {
               {confirmed && !isPast(new Date(new Date(r.starts_at).getTime() + 8 * 3600000), now) && <SafetySection proposalId={r.proposal_id} />}
               {confirmed && <Btn kind="ghost" icon="share" label={t('dateCard.share')} onPress={() => share(r)} />}
             </DateCard>
+            {!past && !cancelled && <VouchBox proposalId={r.proposal_id} />}
             {r.clues.length > 0 && !past && !cancelled && (
               <View style={{ backgroundColor: colors.primarySoft, borderRadius: 20, padding: 18, marginBottom: 12, gap: 14 }}>
                 <Text style={{ fontSize: 13, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', color: colors.primary }}>{t('dates.clues')}</Text>

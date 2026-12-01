@@ -3,6 +3,8 @@
 ## Update 2026-11-28 (user session, autopilot still stopped)
 - Council 2026-11-28 (docs/council/2026-11-28-multi-dates-cancel-noshow.md): several reserved dates per single (3 h gap, cap 3), cancel, private attendance. Migration 0019 applied, SQL test 0007 passes. Replaces the one-live-date rule of 0018. UI done: cancel sheet, slot warnings in the proposal form, attendance card, Hinge-style profile, wheel ticks for every value passed, lock-in animation on the date tile. Not built: prepaid/refundable fees (money, owner's decision), stars.
 
+- 2026-12-01: competitive-brief skill installed (~/.claude/skills), market scan in docs/market, council roadmap docs/council/2026-12-01-roadmap-from-market-scan.md. Built: public-venue hint, Still on? (0020, test 0008), matchmaker vouch (0021, test 0009). Before launch see the Contrarian list in the roadmap verdict.
+
 ## Morning summary (2026-11-27)
 Done and pushed to main (all gates green: tsc, jest 14/14, web export):
 - Reschedule by singles (migration 0015, SQL test 0003, UI in Dejter tab, system lines in chats).

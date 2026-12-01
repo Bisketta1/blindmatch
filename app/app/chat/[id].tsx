@@ -7,6 +7,7 @@ import { useSession } from '@/features/auth/session';
 import { useBadges } from '@/features/matches/badges';
 import { ageFromBirthDate } from '@/shared/lib/age';
 import { notify } from '@/shared/lib/notify';
+import { getDateVouches, setDateVouch } from '@/features/vouch/api';
 import { looksPrivate } from '@/features/dates/venue';
 import { checkDateSlot, conflictKey } from '@/features/cancel/api';
 import { hapticError } from '@/shared/lib/haptics';
@@ -62,6 +63,8 @@ export default function ChatScreen() {
   const [editing, setEditing] = useState<string | null>(null);
   const [editAddr, setEditAddr] = useState('');
   const [editDesc, setEditDesc] = useState('');
+  const [editVouch, setEditVouch] = useState('');
+  const [vouch, setVouch] = useState('');
   const [editErr, setEditErr] = useState(false);
   const [editShake, setEditShake] = useState(0);
   const now = useNow();
@@ -133,9 +136,11 @@ export default function ChatScreen() {
     if (slot === 'cap') return fail(t('chats.slotCap'), false, true);
     if (slot === 'near' && nearWarned.current !== when.toISOString()) { nearWarned.current = when.toISOString(); return fail(t('chats.slotNear'), false, true); }
     setSending(true);
-    const { error } = await supabase.rpc('propose_date_v2', { p_match: id, p_starts: when.toISOString(), p_place: place.trim(), p_address: addr, p_description: description.trim() || null, p_double: dbl });
+    const { data: newId, error } = await supabase.rpc('propose_date_v2', { p_match: id, p_starts: when.toISOString(), p_place: place.trim(), p_address: addr, p_description: description.trim() || null, p_double: dbl });
     setSending(false);
     if (error) return fail(error.message.includes('live date') ? t('chats.errResting') : error.message.includes('double') ? t('chats.errDouble') : (error.message.includes('proposals_one_open') || error.message.includes('not allowed')) ? t('chats.errOpen') : error.message.includes('future') ? t('chats.errPast') : error.message.includes('address') ? t('chats.errAddress') : t('common.error'), false, false);
+    if (newId && vouch.trim().length >= 3) await setDateVouch(newId as string, vouch.trim());
+    setVouch('');
     setShowForm(false); setPlace(''); setAddress(''); setDescription(''); setDbl(false);
     await supabase.from('messages').insert({ match_id: id, sender_id: uid, body: `Jag föreslog en dejt: ${place.trim()}, ${day} kl ${time}.` });
     loadProposals();
@@ -150,6 +155,7 @@ export default function ChatScreen() {
 
   async function saveDetails(pid: string) {
     if (!isValidAddress(editAddr)) { setEditErr(true); setEditShake((n) => n + 1); hapticError(); return; }
+    if (editVouch.trim().length >= 3) await setDateVouch(pid, editVouch.trim());
     const { error } = await supabase.rpc('set_date_details', { p_proposal: pid, p_address: editAddr.trim(), p_description: editDesc.trim() || null });
     if (error) { setEditErr(true); setEditShake((n) => n + 1); hapticError(); return; }
     setEditing(null); setEditErr(false); loadProposals();
@@ -247,12 +253,13 @@ export default function ChatScreen() {
             {(p.status === 'pending' || p.status === 'sent') && <Btn kind="ghost" label={t('chats.change')} onPress={() => change(p)} />}
             {['pending', 'sent', 'confirmed'].includes(p.status) && editing !== p.id && (
               <Btn kind={p.address ? 'ghost' : 'soft'} icon="pin" label={p.address ? t('chats.editAddress') : t('chats.addAddress')}
-                onPress={() => { setEditing(p.id); setEditAddr(p.address ?? ''); setEditDesc(p.description ?? ''); setEditErr(false); }} />
+                onPress={() => { setEditing(p.id); setEditAddr(p.address ?? ''); setEditDesc(p.description ?? ''); setEditErr(false); setEditVouch(''); getDateVouches(p.id).then((vs) => setEditVouch(vs.find((v) => v.mine)?.body ?? '')); }} />
             )}
             {editing === p.id && (
               <View>
                 <Field label={t('chats.address')} value={editAddr} onChangeText={(x) => { setEditAddr(x); setEditErr(false); }} error={editErr} errorText={t('chats.errAddress')} shake={editShake} placeholder={t('chats.addressHint')} autoCapitalize="words" />
                 <Field label={t('chats.description')} value={editDesc} onChangeText={setEditDesc} multiline maxLength={400} style={{ minHeight: 72, textAlignVertical: 'top' }} />
+                <Field label={t('vouch.field')} value={editVouch} onChangeText={setEditVouch} maxLength={200} placeholder={t('vouch.placeholder')} />
                 <View style={{ gap: 8 }}>
                   <Btn label={t('chats.saveDetails')} onPress={() => saveDetails(p.id)} />
                   <Btn kind="ghost" label={t('common.cancel')} onPress={() => setEditing(null)} />
@@ -273,6 +280,8 @@ export default function ChatScreen() {
               ))}
             </ScrollView>
             <Field label={t('chats.description')} value={description} onChangeText={setDescription} multiline maxLength={400} style={{ minHeight: 84, textAlignVertical: 'top' }} />
+            <Field label={t('vouch.field')} value={vouch} onChangeText={setVouch} maxLength={200} placeholder={t('vouch.placeholder')} />
+            <Muted style={{ marginBottom: 8 }}>{t('vouch.hint')}</Muted>
             <DateField label={t('chats.date')} mode="date" value={day} onChange={setDay} minimumDate={new Date()} doneLabel={t('common.done')} initial={tomorrow} error={dateErr} shake={formShake} />
             <DateField label={t('chats.time')} mode="time" value={time} onChange={setTime} doneLabel={t('common.done')} error={dateErr} shake={formShake} />
             <Chip label={t('chats.doubleDate')} active={dbl} onPress={() => setDbl(!dbl)} />

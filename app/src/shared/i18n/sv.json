@@ -394,5 +394,11 @@
     "otherDone": "Din dejt har bekräftat. Bekräfta att du också kommer.",
     "yes": "Ja, jag kommer",
     "done": "Tack, du har bekräftat."
+  },
+  "vouch": {
+    "title": "Därför tror vi att ni passar",
+    "field": "Ditt intyg (valfritt)",
+    "hint": "En mening om varför du tror att de två passar. Singlarna ser den när inbjudan skickas.",
+    "placeholder": "Ni gillar båda långa promenader och dåliga skämt."
   }
 }
