@@ -5,6 +5,14 @@
 
 - 2026-12-01: competitive-brief skill installed (~/.claude/skills), market scan in docs/market, council roadmap docs/council/2026-12-01-roadmap-from-market-scan.md. Built: public-venue hint, Still on? (0020, test 0008), matchmaker vouch (0021, test 0009). Before launch see the Contrarian list in the roadmap verdict.
 
+## Remaining queue (next session starts here)
+1. Map raw DB error text to Swedish copy in one client place (shared/lib/errors.ts), replace `error.message` in notify() calls.
+2. Matchmaker share link reusing the friend code (Expo Go deep links are awkward; low value until a real build exists).
+3. Clue templates in Swedish (profile form), group dates (design spike only), positioning decision (anti-swipe vs loneliness) for the owner.
+4. Remove dead 0018 "Vilar tills vidare" UI and the 'live date' error branch (get_resting_matches always returns empty now).
+5. Pre-launch list (Contrarian, docs/council/2026-12-01-roadmap-from-market-scan.md): dev switches off, premium codes and demo-login review, hide test accounts/view-as, GDPR consent + lawyer/DPO view, server-side 18+, delete/export completeness, Swedish privacy policy, moderation route, get_advisors, RLS recheck.
+Notes for the owner: Still on? lapses demo dates at T-6h unless a single confirms (use Byt profil inside the 24 h window); the test bot does not confirm.
+
 ## Morning summary (2026-11-27)
 Done and pushed to main (all gates green: tsc, jest 14/14, web export):
 - Reschedule by singles (migration 0015, SQL test 0003, UI in Dejter tab, system lines in chats).
