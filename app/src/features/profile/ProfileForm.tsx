@@ -155,7 +155,7 @@ export function ProfileForm({ initial, mode, submitLabel, busy, onSubmit }: {
                 <Pressable onPress={() => set('slots', v.slots.filter((_, k) => k !== i))} hitSlop={10}><Icon name="close" size={20} color={colors.muted} /></Pressable>
               </View>
               <View style={{ height: 1, backgroundColor: colors.line, marginVertical: 12 }} />
-              <Field value={s.answer} onChangeText={(x) => setSlot(i, { answer: x })} placeholder={t('onboarding.yourAnswer')} maxLength={300} multiline
+              <Field value={s.answer} onChangeText={(x) => setSlot(i, { answer: x })} placeholder={t(`onboarding.example${i % 3}`)} maxLength={300} multiline
                 style={{ borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: 0, fontSize: 18, fontWeight: '600', minHeight: 56, textAlignVertical: 'top' }} />
               {errSlot(s) && <Text style={{ color: colors.danger, fontSize: 12 }}>{t('errors.answer')}</Text>}
             </View>
