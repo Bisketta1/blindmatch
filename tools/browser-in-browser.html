@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Browser in browser</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;font-family:system-ui,sans-serif;background:#e9ede6}
+.win{display:flex;flex-direction:column;height:100%;max-width:1200px;margin:0 auto;background:#fff;border:1px solid #b9c2b3}
+.tabs{display:flex;gap:2px;padding:6px 6px 0;background:#d5dccf;overflow-x:auto}
+.tab{display:flex;align-items:center;gap:8px;min-height:36px;max-width:200px;padding:0 10px;border:0;border-radius:8px 8px 0 0;background:#c4cdbd;color:#1d2a22;font:14px system-ui;cursor:pointer}
+.tab.on{background:#f7faf4}.tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x{min-width:24px;min-height:24px;border:0;background:none;border-radius:50%;cursor:pointer;color:#1d2a22}
+.bar{display:flex;gap:6px;padding:6px;background:#f7faf4;border-bottom:1px solid #b9c2b3}
+.bar button{min-width:44px;min-height:44px;border:0;border-radius:8px;background:#e4eadf;color:#1d2a22;font-size:18px;cursor:pointer}
+.bar button:hover,.tab:hover{filter:brightness(.95)}
+input{flex:1;min-height:44px;padding:0 14px;border:1px solid #8f9b88;border-radius:22px;font:16px system-ui;color:#1d2a22}
+.view{flex:1;position:relative}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.note{display:none;position:absolute;inset:0;padding:32px;background:#f7faf4;color:#1d2a22}
+.note.on{display:block}
+:focus-visible{outline:3px solid #2b6a4a;outline-offset:2px}
+</style></head><body>
+<div class="win">
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <form class="bar" id="f">
+    <button type="button" id="back" aria-label="Bakåt">&#8592;</button>
+    <button type="button" id="fwd" aria-label="Framåt">&#8594;</button>
+    <button type="button" id="reload" aria-label="Ladda om">&#8635;</button>
+    <input id="url" aria-label="Adress" placeholder="Skriv en adress, till exempel http://localhost:8081" autocomplete="off">
+    <button type="submit" aria-label="Gå">Gå</button>
+    <button type="button" id="new" aria-label="Ny flik">+</button>
+  </form>
+  <div class="view" id="view"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let tabs=[],cur=null,n=0;
+const norm=v=>{v=v.trim();if(!v)return'about:blank';if(/^(https?:|about:)/.test(v))return v;
+  return /^[\w-]+(\.[\w-]+)+(:\d+)?(\/|$)/.test(v)||/^localhost/.test(v)?'https://'+v.replace(/^(localhost.*)$/,'http://$1'):'https://duckduckgo.com/?q='+encodeURIComponent(v)};
+function add(url){const id=++n;const fr=document.createElement('iframe');fr.title='Flik '+id;
+  fr.referrerPolicy='no-referrer';
+  const note=document.createElement('div');note.className='note';
+  note.innerHTML='<h2>Sidan kan inte visas här</h2><p>Många sajter förbjuder att de bäddas in i en annan sida. Öppna den i en riktig flik istället.</p>';
+  const t={id,fr,note,hist:[],i:-1,title:'Ny flik'};
+  $('view').append(fr,note);tabs.push(t);select(t);if(url)go(t,url);return t}
+function go(t,u,keep){u=norm(u);if(!keep){t.hist=t.hist.slice(0,t.i+1);t.hist.push(u);t.i++}
+  t.note.classList.remove('on');t.fr.src=u;t.title=u.replace(/^https?:\/\//,'').slice(0,24)||'Ny flik';
+  clearTimeout(t.w);t.w=setTimeout(()=>{try{t.fr.contentWindow.location.href;}catch(e){}},0);
+  if(t===cur)$('url').value=u==='about:blank'?'':u;draw()}
+function select(t){cur=t;tabs.forEach(x=>{x.fr.style.display=x===t?'block':'none';if(x!==t)x.note.classList.remove('on')});
+  $('url').value=t.hist[t.i]&&t.hist[t.i]!=='about:blank'?t.hist[t.i]:'';draw()}
+function close(t){const k=tabs.indexOf(t);t.fr.remove();t.note.remove();tabs.splice(k,1);
+  if(!tabs.length)add();else if(cur===t)select(tabs[Math.max(0,k-1)]);draw()}
+function draw(){const el=$('tabs');el.innerHTML='';tabs.forEach(t=>{const b=document.createElement('div');b.className='tab'+(t===cur?' on':'');
+  b.setAttribute('role','tab');b.tabIndex=0;b.setAttribute('aria-selected',t===cur);
+  b.innerHTML='<span></span><button class="x" aria-label="Stäng flik">&#215;</button>';b.firstChild.textContent=t.title;
+  b.onclick=e=>{if(e.target.closest('.x'))close(t);else select(t)};
+  b.onkeydown=e=>{if(e.key==='Enter')select(t)};el.append(b)})}
+$('f').onsubmit=e=>{e.preventDefault();go(cur,$('url').value)};
+$('back').onclick=()=>{if(cur.i>0){cur.i--;go(cur,cur.hist[cur.i],true)}};
+$('fwd').onclick=()=>{if(cur.i<cur.hist.length-1){cur.i++;go(cur,cur.hist[cur.i],true)}};
+$('reload').onclick=()=>{const u=cur.hist[cur.i];if(u)go(cur,u,true)};
+$('new').onclick=()=>add();
+add(new URLSearchParams(location.search).get('url')||'');
+</script></body></html>
