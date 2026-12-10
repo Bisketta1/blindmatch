@@ -28,7 +28,7 @@ export default function DateChat() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useSession();
   const insets = useSafeAreaInsets();
-  const uid = session!.user.id;
+  const uid = session?.user.id ?? '';
   const [info, setInfo] = useState<DateRow | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState('');

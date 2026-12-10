@@ -45,7 +45,7 @@ export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useSession();
   const insets = useSafeAreaInsets();
-  const uid = session!.user.id;
+  const uid = session?.user.id ?? '';
   const { refresh } = useBadges();
   const markRead = useCallback(async () => { await supabase.rpc('mark_match_read', { p_match: id }); refresh(true); }, [id, refresh]);
   const [match, setMatch] = useState<MatchRow | null>(null);
