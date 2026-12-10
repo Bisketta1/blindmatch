@@ -5,6 +5,10 @@
 
 - 2026-12-01: competitive-brief skill installed (~/.claude/skills), market scan in docs/market, council roadmap docs/council/2026-12-01-roadmap-from-market-scan.md. Built: public-venue hint, Still on? (0020, test 0008), matchmaker vouch (0021, test 0009). Before launch see the Contrarian list in the roadmap verdict.
 
+## Council fix round 2026-12-10 (done)
+Tab labels no longer clip (Swipa/Dejter), Matcher rows titled by the pair ("Wilma och Jonathan", "Chatt med Kassim"), chat messages kept when sending fails (both chats), load errors no longer wipe lists, busy/error feedback on Still on? and attendance, attendance asks by name and never re-asks on read errors, past dates show "Genomförd", hardcoded strings moved to sv.json, Chip/Btn/Sheet accessibility state, chat menu uses safe-area top, cancel-before-change checked, auth errors mapped to Swedish, send button is green. The "missing Maja-Jonathan match" was a mix-up between two different profiles named Maja, not a bug.
+Open from the same review (not done): unread badges are red (consider green), Vänner button enabled with empty field + placeholder, date_messages system lines carry a matchmaker uuid as sender_id (low risk), lapse_unconfirmed_dates is a global lazy write, empty-state action button on Matcher, skeleton loaders.
+
 ## Remaining queue (next session starts here)
 1. [done] Raw DB error text now mapped to Swedish copy via shared/lib/errors.ts (errorKey); sign-up auth errors still raw.
 2. Matchmaker share link reusing the friend code (Expo Go deep links are awkward; low value until a real build exists).

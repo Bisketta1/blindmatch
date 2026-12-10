@@ -11,9 +11,9 @@ export async function answerAttendance(proposalId: string, came: boolean): Promi
   const { error } = await supabase.rpc('answer_attendance', { p_proposal: proposalId, p_came: came });
   return !error;
 }
-export async function getAttendance(proposalId: string): Promise<boolean | null> {
+export async function getAttendance(proposalId: string): Promise<boolean | null | undefined> {
   const { data, error } = await supabase.rpc('get_my_attendance', { p_proposal: proposalId });
-  return error ? null : (data as boolean | null);
+  return error ? undefined : (data as boolean | null);
 }
 /** Matchmaker pre-check for a time: 'gap' and 'cap' are blocked by the database, 'near' is only a warning. */
 export async function checkDateSlot(matchId: string, startsAt: Date): Promise<SlotCheck> {

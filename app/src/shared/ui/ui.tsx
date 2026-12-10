@@ -12,6 +12,7 @@ export function Btn(props: { label: string; icon?: IconName; onPress: () => void
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled: !!(props.disabled || props.loading), busy: !!props.loading }}
       onPress={props.onPress}
       disabled={props.disabled || props.loading}
       style={({ pressed }) => [styles.btn, kind === 'primary' && !props.disabled && shadow.button, { backgroundColor: bg, opacity: props.disabled ? 0.45 : pressed ? 0.88 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] }, props.style]}>
@@ -51,7 +52,7 @@ export function Field(props: TextInputProps & { label?: string; error?: boolean;
 
 export function Chip(props: { label: string; active: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={props.onPress} style={[styles.chip, props.active && { backgroundColor: colors.ink, borderColor: colors.ink }]}>
+    <Pressable accessibilityRole="button" accessibilityState={{ selected: props.active }} onPress={props.onPress} style={[styles.chip, props.active && { backgroundColor: colors.ink, borderColor: colors.ink }]}>
       <Text style={{ color: props.active ? '#fff' : colors.text, fontWeight: '600' }}>{props.label}</Text>
     </Pressable>
   );

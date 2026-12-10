@@ -22,8 +22,8 @@ export default function Chats() {
   const { badges } = useBadges();
   const load = useCallback(async () => {
     await lapseUnconfirmed();
-    const [{ data }, { data: u }] = await Promise.all([supabase.rpc('get_my_matches'), supabase.rpc('get_unread')]);
-    setRows((data as MatchRow[]) ?? []);
+    const [{ data, error }, { data: u }] = await Promise.all([supabase.rpc('get_my_matches'), supabase.rpc('get_unread')]);
+    if (!error) setRows((data as MatchRow[]) ?? []);
     const map: Record<string, number> = {};
     ((u as { match_id: string; unread: number }[]) ?? []).forEach((r) => { map[r.match_id] = r.unread; });
     setUnread(map);
@@ -41,8 +41,8 @@ export default function Chats() {
           <ListGroup>
             {group.map((r, i) => (
               <ListRow key={r.match_id} last={i === group.length - 1} onPress={() => router.push(`/chat/${r.match_id}`)}
-                title={r.other_matchmaker_name} badge={unread[r.match_id] ?? 0}
-                subtitle={t('chats.with', { other: r.other_matchmaker_name, otherSingle: r.other_single_name, mySingle: r.my_single_name })} />
+                title={t('chats.pairTitle', { mine: r.my_single_name, other: r.other_single_name })} badge={unread[r.match_id] ?? 0}
+                subtitle={t('chats.withMm', { mm: r.other_matchmaker_name })} />
             ))}
           </ListGroup>
         </View>

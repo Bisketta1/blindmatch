@@ -35,7 +35,7 @@ export default function Dates() {
   const now = useNow();
   const [rows, setRows] = useState<Invite[]>([]);
   const [refreshing, setRefreshing] = useState(false);
-  const load = useCallback(async () => { await lapseUnconfirmed(); const { data } = await supabase.rpc('get_my_dates_v4'); setRows((data as Invite[]) ?? []); }, []);
+  const load = useCallback(async () => { await lapseUnconfirmed(); const { data, error } = await supabase.rpc('get_my_dates_v4'); if (!error) setRows((data as Invite[]) ?? []); }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   async function respond(id: string, accept: boolean) {
@@ -46,7 +46,7 @@ export default function Dates() {
   }
   function share(r: Invite) {
     const when = new Date(r.starts_at).toLocaleString('sv-SE', { dateStyle: 'full', timeStyle: 'short' });
-    const where = r.address ? addressLabel(r.address, 'se kartlänken') : r.place;
+    const where = r.address ? addressLabel(r.address, t('dateCard.mapLinkLower')) : r.place;
     Share.share({ title: t('dateCard.shareTitle'), message: t('dateCard.shareText', { place: r.place, when, address: where, name: r.other_first_name }) });
   }
 
@@ -61,7 +61,7 @@ export default function Dates() {
         const cancelled = r.proposal_status === 'cancelled';
         const confirmed = r.proposal_status === 'confirmed';
         const tone = cancelled ? 'bad' : confirmed ? 'good' : r.status === 'declined' ? 'bad' : 'wait';
-        const label = cancelled ? t('cancel.cancelled') : confirmed ? t('dateCard.confirmed') : r.status === 'accepted' ? t('dates.accepted') : r.status === 'declined' ? t('dates.declined') : t('dates.invite');
+        const label = cancelled ? t('cancel.cancelled') : confirmed && past ? t('dates.held') : confirmed ? t('dateCard.confirmed') : r.status === 'accepted' ? t('dates.accepted') : r.status === 'declined' ? t('dates.declined') : t('dates.invite');
         return (
           <View key={r.invite_id} style={{ marginBottom: 12 }}>
             <Display style={{ fontSize: 26, lineHeight: 32 }}>{t('dates.with', { name: r.other_first_name })}</Display>
@@ -88,14 +88,14 @@ export default function Dates() {
               <View style={{ backgroundColor: colors.primarySoft, borderRadius: 20, padding: 18, marginBottom: 12, gap: 14 }}>
                 <Text style={{ fontSize: 13, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', color: colors.primary }}>{t('dates.clues')}</Text>
                 {r.clues.map((c, i) => (
-                  <View key={c.prompt} style={{ gap: 2, paddingTop: i ? 14 : 0, borderTopWidth: i ? 1 : 0, borderTopColor: colors.accent }}>
+                  <View key={`${i}-${c.prompt}`} style={{ gap: 2, paddingTop: i ? 14 : 0, borderTopWidth: i ? 1 : 0, borderTopColor: colors.accent }}>
                     <Text style={{ fontSize: 13, color: colors.muted }}>{c.prompt}</Text>
                     <Display style={{ fontSize: 20, lineHeight: 26 }}>{c.answer}</Display>
                   </View>
                 ))}
               </View>
             )}
-            {confirmed && feedbackTime && <AttendanceCard proposalId={r.proposal_id} />}
+            {confirmed && feedbackTime && <AttendanceCard proposalId={r.proposal_id} name={r.other_first_name} />}
             {confirmed && feedbackTime && <FeedbackCard proposalId={r.proposal_id} otherName={r.other_first_name} matchmakers={r.credit} />}
           </View>
         );

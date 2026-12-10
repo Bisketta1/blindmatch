@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { errorKey } from '@/shared/lib/errors';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -57,9 +58,9 @@ export default function DateChat() {
 
   async function send(body: string) {
     const b = body.trim(); if (!b) return;
-    setError(''); setText(''); hapticLight();
+    setError(''); hapticLight();
     const { error: e } = await supabase.from('date_messages').insert({ proposal_id: id, sender_id: uid, body: b });
-    if (e) setError(t('dateChat.closed'));
+    if (e) setError(e.message.toLowerCase().includes('row-level') ? t('dateChat.closed') : t(errorKey(e.message))); else setText('');
   }
 
   const name = info?.other_first_name ?? '';

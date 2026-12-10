@@ -11,7 +11,10 @@
     "no": "Nej",
     "done": "Klar",
     "pickDate": "Välj datum",
-    "pickTime": "Välj tid"
+    "pickTime": "Välj tid",
+    "send": "Skicka",
+    "close": "Stäng",
+    "retry": "Försök igen"
   },
   "auth": {
     "title": "Välkommen",
@@ -140,7 +143,11 @@
     "slotGap": "Det krockar med en annan tid. Det måste vara minst 3 timmar mellan två dejter.",
     "slotCap": "Singeln har redan flera dejter inplanerade. Försök igen senare.",
     "bookAnyway": "Boka ändå",
-    "publicHint": "Tips: välj en offentlig plats första gången, till exempel ett kafé eller en restaurang."
+    "publicHint": "Tips: välj en offentlig plats första gången, till exempel ett kafé eller en restaurang.",
+    "proposedMsg": "Jag föreslog en dejt: {{place}}, {{day}} kl {{time}}.",
+    "reportReason": "Rapporterad från matchmaker-chatt",
+    "pairTitle": "{{mine}} och {{other}}",
+    "withMm": "Chatt med {{mm}}"
   },
   "dates": {
     "title": "Dina blinddejter",
@@ -160,7 +167,8 @@
     "chatLater": "Dejtchatten öppnas på dejtens dag så att ni kan hitta varandra.",
     "chatOpenNow": "Dejtchatten är öppen",
     "errGap": "Du har redan en dejt nära den här tiden. Det måste vara minst 3 timmar mellan två dejter.",
-    "errCap": "Du har redan flera dejter inplanerade. Vänta tills en är avklarad."
+    "errCap": "Du har redan flera dejter inplanerade. Vänta tills en är avklarad.",
+    "held": "Genomförd"
   },
   "friends": {
     "title": "Vänner",
@@ -223,7 +231,10 @@
     "answer": "Välj en fråga och skriv ett svar",
     "notAllowed": "Det här går inte just nu. Försök igen om en stund.",
     "signedOut": "Du är utloggad. Logga in igen.",
-    "network": "Ingen kontakt med servern. Kontrollera nätet och försök igen."
+    "network": "Ingen kontakt med servern. Kontrollera nätet och försök igen.",
+    "alreadyRegistered": "Den e-postadressen finns redan. Logga in i stället.",
+    "emailUnconfirmed": "Bekräfta din e-post först. Vi har skickat ett mejl.",
+    "tooMany": "För många försök. Vänta en stund och försök igen."
   },
   "premium": {
     "title": "Premium",
@@ -285,7 +296,8 @@
       "fredag",
       "lördag"
     ],
-    "at": "kl"
+    "at": "kl",
+    "mapLinkLower": "se kartlänken"
   },
   "feedback": {
     "title": "Hur kändes dejten?",
@@ -385,10 +397,10 @@
     "cancelledNote": "Dejten är inställd. Matchmakarna hjälper er att hitta en ny tid om ni vill."
   },
   "attendance": {
-    "title": "Kom din dejt?",
+    "title": "Dök {{name}} upp?",
     "hint": "Bara du ser ditt svar. Det hjälper oss hålla dejterna pålitliga.",
     "yes": "Ja, vi sågs",
-    "no": "Nej, ingen kom",
+    "no": "Nej, {{name}} dök inte upp",
     "thanks": "Tack, ditt svar är sparat."
   },
   "stillOn": {

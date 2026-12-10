@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { errorKey } from '@/shared/lib/errors';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/shared/api/supabase';
@@ -28,7 +29,7 @@ export default function SignIn() {
     setBusy(true); setMsg('');
     const creds = { email: email.trim(), password };
     const { data, error } = signUp ? await supabase.auth.signUp(creds) : await supabase.auth.signInWithPassword(creds);
-    if (error) { setMsg(signUp ? error.message : t('errors.wrongLogin')); setAuthFailed(true); setShake((n) => n + 1); hapticError(); }
+    if (error) { setMsg(signUp ? t(errorKey(error.message)) : t('errors.wrongLogin')); setAuthFailed(true); setShake((n) => n + 1); hapticError(); }
     else if (signUp && !data.session) setMsg(t('auth.checkEmail'));
     setBusy(false);
   }

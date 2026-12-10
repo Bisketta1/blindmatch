@@ -116,9 +116,8 @@ export default function ChatScreen() {
 
   async function send() {
     const body = text.trim(); if (!body) return;
-    setText('');
     const { error } = await supabase.from('messages').insert({ match_id: id, sender_id: uid, body });
-    if (error) notify(t('common.error'), t(errorKey(error.message)));
+    if (error) notify(t('common.error'), t(errorKey(error.message))); else setText('');
   }
 
   const nearWarned = useRef<string | null>(null);
@@ -143,12 +142,13 @@ export default function ChatScreen() {
     if (newId && vouch.trim().length >= 3) await setDateVouch(newId as string, vouch.trim());
     setVouch('');
     setShowForm(false); setPlace(''); setAddress(''); setDescription(''); setDbl(false);
-    await supabase.from('messages').insert({ match_id: id, sender_id: uid, body: `Jag föreslog en dejt: ${place.trim()}, ${day} kl ${time}.` });
+    await supabase.from('messages').insert({ match_id: id, sender_id: uid, body: t('chats.proposedMsg', { place: place.trim(), day, time }) });
     loadProposals();
   }
 
   async function change(p: Proposal) {
-    await supabase.rpc('cancel_date_proposal', { p_proposal: p.id });
+    const { error: ce } = await supabase.rpc('cancel_date_proposal', { p_proposal: p.id });
+    if (ce) { notify(t('common.error'), t(errorKey(ce.message))); return; }
     const dt = new Date(p.starts_at);
     setPlace(p.place); setAddress(p.address ?? ''); setDescription(p.description ?? ''); setDay(toDateString(dt)); setTime(toTimeString(dt)); setDbl(p.double_date);
     setShowForm(true); loadProposals(); refresh(true);
@@ -183,7 +183,7 @@ export default function ChatScreen() {
   async function report() {
     if (!match) return;
     setMenu(false);
-    await supabase.from('reports').insert({ reporter: uid, reported: match.other_matchmaker, reason: 'Rapporterad från matchmaker-chatt' });
+    await supabase.from('reports').insert({ reporter: uid, reported: match.other_matchmaker, reason: t('chats.reportReason') });
     notify(t('chats.menu.reported'));
   }
   async function block() {
@@ -209,7 +209,7 @@ export default function ChatScreen() {
 
       <Modal transparent visible={menu} animationType="fade" onRequestClose={() => setMenu(false)}>
         <Pressable style={{ flex: 1 }} onPress={() => setMenu(false)}>
-          <View style={{ position: 'absolute', top: 96, right: 12, backgroundColor: colors.card, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, paddingVertical: 6, minWidth: 250, shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 8 }}>
+          <View style={{ position: 'absolute', top: insets.top + 56, right: 12, backgroundColor: colors.card, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, paddingVertical: 6, minWidth: 250, shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 8 }}>
             {!isFriend && <MenuItem icon="userplus" label={t('chats.menu.addFriend', { name })} onPress={addFriend} />}
             {confirmRelease ? (
               <View style={{ padding: 14 }}>
