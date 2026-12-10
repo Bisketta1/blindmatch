@@ -1,5 +1,6 @@
-import React, { forwardRef, useImperativeHandle, useRef } from 'react';
-import { Animated, Dimensions, Image, PanResponder, StyleSheet, Text, View } from 'react-native';
+import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import { reduceMotion } from '@/shared/lib/motion';
+import { Animated, Dimensions, Easing, Image, PanResponder, StyleSheet, Text, View } from 'react-native';
 import { decideSwipe, SwipeDirection } from '@/features/swipe/decision';
 import { hapticLight, hapticMedium } from '@/shared/lib/haptics';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -14,6 +15,8 @@ export type SwipeCardHandle = { swipe: (dir: SwipeDirection) => void };
 type Props = {
   candidate: Candidate; onSwipe: (dir: SwipeDirection) => void; disabled?: boolean; yesLabel: string; noLabel: string;
   onDrag?: (active: boolean) => void;
+  /** Shared drag position, so the cards behind can move forward while this one is dragged. */
+  pos?: Animated.ValueXY;
 };
 
 const W = Dimensions.get('window').width;
@@ -23,7 +26,11 @@ export const SwipeCard = forwardRef<SwipeCardHandle, Props>(function SwipeCard(p
   // Always read the latest props from a ref, so re-renders in the middle of a drag never break the gesture.
   const latest = useRef(props);
   latest.current = props;
-  const pos = useRef(new Animated.ValueXY()).current;
+  const ownPos = useRef(new Animated.ValueXY()).current;
+  const pos = props.pos ?? ownPos;
+  // A fresh card eases in instead of popping.
+  const enter = useRef(new Animated.Value(reduceMotion() ? 1 : 0)).current;
+  useEffect(() => { Animated.timing(enter, { toValue: 1, duration: 200, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(); }, [enter]);
   const done = useRef(false);
   const crossed = useRef(false);
 
@@ -32,7 +39,7 @@ export const SwipeCard = forwardRef<SwipeCardHandle, Props>(function SwipeCard(p
     done.current = true;
     hapticLight();
     const duration = Math.max(120, 240 - Math.abs(vx) * 60);
-    Animated.timing(pos, { toValue: { x: dir === 'yes' ? W * 1.6 : -W * 1.6, y: dy * 0.6 }, duration, useNativeDriver: false })
+    Animated.timing(pos, { toValue: { x: dir === 'yes' ? W * 1.6 : -W * 1.6, y: dy * 0.6 }, duration, useNativeDriver: true })
       .start(() => latest.current.onSwipe(dir));
   };
   useImperativeHandle(ref, () => ({ swipe: (d) => fling(d) }));
@@ -56,11 +63,11 @@ export const SwipeCard = forwardRef<SwipeCardHandle, Props>(function SwipeCard(p
         latest.current.onDrag?.(false);
         const dir = decideSwipe(g.dx, g.vx, W);
         if (dir) fling(dir, g.dy, g.vx);
-        else Animated.spring(pos, { toValue: { x: 0, y: 0 }, friction: 7, tension: 90, useNativeDriver: false }).start();
+        else Animated.spring(pos, { toValue: { x: 0, y: 0 }, friction: 7, tension: 90, useNativeDriver: true }).start();
       },
       onPanResponderTerminate: () => {
         latest.current.onDrag?.(false);
-        Animated.spring(pos, { toValue: { x: 0, y: 0 }, friction: 7, useNativeDriver: false }).start();
+        Animated.spring(pos, { toValue: { x: 0, y: 0 }, friction: 7, useNativeDriver: true }).start();
       },
     }),
   ).current;
@@ -70,7 +77,7 @@ export const SwipeCard = forwardRef<SwipeCardHandle, Props>(function SwipeCard(p
   const noOpacity = pos.x.interpolate({ inputRange: [-W * 0.25, 0], outputRange: [1, 0], extrapolate: 'clamp' });
 
   return (
-    <Animated.View {...responder.panHandlers} style={[styles.card, { transform: [{ translateX: pos.x }, { translateY: pos.y }, { rotate }] }]}>
+    <Animated.View {...responder.panHandlers} style={[styles.card, { opacity: enter.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }), transform: [{ translateX: pos.x }, { translateY: pos.y }, { rotate }] }]}>
       <View style={styles.photoWrap}>
         {candidate.photos[0] ? <Image source={{ uri: candidate.photos[0] }} style={styles.photo} resizeMode="cover" /> : <View style={styles.photo} />}
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(47,125,91,0.42)', opacity: yesOpacity }]} />

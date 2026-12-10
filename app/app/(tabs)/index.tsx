@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { errorKey } from '@/shared/lib/errors';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Animated, Pressable, ScrollView, Text, View } from 'react-native';
 import { notify } from '@/shared/lib/notify';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -39,6 +39,9 @@ export default function SwipeScreen() {
   const [friendsLoaded, setFriendsLoaded] = useState(false);
   const [dragging, setDragging] = useState(false);
   const card = useRef<SwipeCardHandle>(null);
+  const pos = useRef(new Animated.ValueXY()).current;
+  // The cards behind glide forward as the top card is dragged away.
+  const drag = pos.x.interpolate({ inputRange: [-200, 0, 200], outputRange: [1, 0, 1], extrapolate: 'clamp' });
   const { showMatch } = useBadges();
   const router = useRouter();
 
@@ -73,6 +76,7 @@ export default function SwipeScreen() {
   async function onSwipe(dir: SwipeDirection) {
     if (!single || !deck[0] || busy) return;
     const cand = deck[0];
+    pos.setValue({ x: 0, y: 0 });
     setDeck((d) => d.slice(1));
     setBusy(true);
     const { data, error } = await supabase.rpc('swipe', { p_single: single.id, p_candidate: cand.candidate_id, p_vote: dir });
@@ -100,9 +104,9 @@ export default function SwipeScreen() {
       {top && (premium || left > 0) ? (
         <>
           <View style={{ marginBottom: 36 }}>
-            <View style={{ position: 'absolute', left: 16, right: 16, top: 16, bottom: -16, backgroundColor: colors.card, borderRadius: 28, borderWidth: 1, borderColor: colors.line, opacity: 0.75, transform: [{ scale: 0.97 }] }} />
-            <View style={{ position: 'absolute', left: 30, right: 30, top: 30, bottom: -30, backgroundColor: colors.card, borderRadius: 28, borderWidth: 1, borderColor: colors.line, opacity: 0.45, transform: [{ scale: 0.94 }] }} />
-            <SwipeCard key={top.candidate_id} ref={card} candidate={top} onSwipe={onSwipe} onDrag={setDragging} disabled={busy} yesLabel={t('swipe.yes')} noLabel={t('swipe.no')} />
+            <Animated.View style={{ position: 'absolute', left: 16, right: 16, top: 16, bottom: -16, backgroundColor: colors.card, borderRadius: 28, borderWidth: 1, borderColor: colors.line, opacity: 0.75, transform: [{ translateY: drag.interpolate({ inputRange: [0, 1], outputRange: [0, -16] }) }, { scale: drag.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] }) }] }} />
+            <Animated.View style={{ position: 'absolute', left: 30, right: 30, top: 30, bottom: -30, backgroundColor: colors.card, borderRadius: 28, borderWidth: 1, borderColor: colors.line, opacity: 0.45, transform: [{ translateY: drag.interpolate({ inputRange: [0, 1], outputRange: [0, -14] }) }, { scale: drag.interpolate({ inputRange: [0, 1], outputRange: [0.94, 0.97] }) }] }} />
+            <SwipeCard key={top.candidate_id} pos={pos} ref={card} candidate={top} onSwipe={onSwipe} onDrag={setDragging} disabled={busy} yesLabel={t('swipe.yes')} noLabel={t('swipe.no')} />
           </View>
           <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 28, marginTop: 8 }}>
             <RoundButton icon="close" label={t('swipe.no')} onPress={() => card.current?.swipe('no')} />
